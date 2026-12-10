@@ -3,8 +3,17 @@ from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from models import Property, Customer, Lead, Conversation
 from database import SessionLocal
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="SmartHome AI API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 class LeadCreate(BaseModel):
     full_name: str

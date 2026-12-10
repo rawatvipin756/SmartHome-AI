@@ -1,5 +1,6 @@
 import logging
 import textwrap
+import httpx
 
 from dotenv import load_dotenv
 from livekit.agents import (
@@ -7,12 +8,15 @@ from livekit.agents import (
     AgentServer,
     AgentSession,
     JobContext,
+    RunContext,
     STTContextOptions,
     TurnHandlingOptions,
     cli,
+    function_tool,
     inference,
     room_io,
 )
+
 from livekit.plugins import ai_coustics
 
 logger = logging.getLogger("agent")
@@ -78,6 +82,87 @@ class Assistant(Agent):
     #     logger.info(f"Looking up weather for {location}")
     #
     #     return "sunny with a temperature of 70 degrees."
+    
+    @function_tool
+    async def search_properties(
+        self,
+        context: RunContext,
+        location: str | None = None,
+        listing_type: str | None = None,
+        bedrooms: int | None = None,
+        min_price: float | None = None,
+        max_price: float | None = None,
+        amenities: list[str] | None = None,
+    ):
+        """Search available properties in the SmartHome AI database.
+
+        Use this tool when the customer wants to find properties.
+        Pass the preferences collected during the conversation.
+
+        Args:
+            location: Preferred city or area, e.g. Gurgaon or Noida.
+            listing_type: Either buy or rent.
+            bedrooms: Required number of bedrooms, e.g. 2 for 2 BHK.
+            min_price: Minimum budget.
+            max_price: Maximum budget.
+            amenities: Required amenities, e.g. ["parking", "gym"].
+        """
+
+        url = "http://127.0.0.1:8000/properties/search"
+
+        params = {
+            "location": location,
+            "listing_type": listing_type,
+            "bedrooms": bedrooms,
+            "min_price": min_price,
+            "max_price": max_price,
+            "amenities": amenities,
+        }
+
+        # Remove filters that the customer has not provided.
+        params = {
+            key: value
+            for key, value in params.items()
+            if value is not None
+        }
+
+        try:
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                response = await client.get(url, params=params)
+                response.raise_for_status()
+                properties = response.json()
+
+        except httpx.HTTPError as e:
+            logger.error(f"Property search failed: {e}")
+            return "I couldn't connect to the property database right now. Please try again."
+
+        if not properties:
+            return "No available properties matched those preferences. Ask the customer whether they would like to change their location, budget, or BHK requirement."
+
+        results = []
+
+        for p in properties:
+            results.append(
+                f"""
+                Property: {p['title']}
+                Type: {p['property_type']}
+                Listing: {p['listing_type']}
+                Price: ₹{p['price']:,.0f}
+                Location: {p['location']}
+                Bedrooms: {p['bedrooms']} BHK
+                Bathrooms: {p['bathrooms']}
+                Area: {p['area_sqft']} sq.ft.
+                Amenities: {', '.join(p['amenities'] or [])}
+                """
+            )
+
+        logger.info(f"Found {len(properties)} matching properties")
+
+        return (
+            f"Found {len(properties)} available properties. "
+            "Only recommend properties from these results:\n"
+            + "\n".join(results)
+        )
 
 
 server = AgentServer()
