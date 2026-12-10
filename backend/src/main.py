@@ -29,6 +29,9 @@ class ConversationCreate(BaseModel):
     language: str = "english"
     call_status: str = "completed"
 
+class LeadUpdate(BaseModel):
+    status: str
+
 # Database session
 def get_db():
     db = SessionLocal()
@@ -297,3 +300,44 @@ def get_conversations(db: Session = Depends(get_db)):
         })
 
     return result
+
+@app.patch("/leads/{lead_id}")
+def update_lead(
+    lead_id: int,
+    data: LeadUpdate,
+    db: Session = Depends(get_db)
+):
+    allowed_statuses = [
+        "new",
+        "contacted", 
+        "interested",
+        "converted",
+        "closed"
+    ]
+
+    if data.status not in allowed_statuses:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid lead status"
+        )
+
+    lead = db.query(Lead).filter(
+        Lead.id == lead_id
+    ).first()
+
+    if not lead:
+        raise HTTPException(
+            status_code=404,
+            detail="Lead not found"
+        )
+
+    lead.status = data.status
+
+    db.commit()
+    db.refresh(lead)
+
+    return {
+        "message": "Lead status updated successfully",
+        "lead_id": lead.id,
+        "status": lead.status
+    }
