@@ -15,7 +15,10 @@ DATABASE_URL = URL.create(
     database=os.getenv("DB_NAME")
 )
 
-engine = create_engine(DATABASE_URL)
+engine = create_engine(
+    DATABASE_URL,
+    connect_args={"connect_timeout": 3}
+)
 
 SessionLocal = sessionmaker(
     autocommit=False,
