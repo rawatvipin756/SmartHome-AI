@@ -1,6 +1,7 @@
 import logging
 import textwrap
 import httpx
+import os
 
 from dotenv import load_dotenv
 from livekit.agents import (
@@ -108,7 +109,12 @@ class Assistant(Agent):
             amenities: Required amenities, e.g. ["parking", "gym"].
         """
 
-        url = "http://127.0.0.1:8000/properties/search"
+        backend_url = os.getenv(
+            "BACKEND_API_URL",
+            "http://127.0.0.1:8000"
+        ).rstrip("/")
+
+        url = f"{backend_url}/properties/search"
 
         params = {
             "location": location,
