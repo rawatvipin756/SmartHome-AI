@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from pydantic import BaseModel
@@ -102,13 +102,15 @@ def get_properties(db: Session = Depends(get_db)):
     ]
 
 @app.get("/properties/search")
+@app.get("/properties/search")
 def search_properties(
-    location: str | None = None,
-    listing_type: str | None = None,
-    bedrooms: int | None = None,
-    min_price: float | None = None,
-    max_price: float | None = None,
-    amenities: list[str] | None = None,
+    location: str | None = Query(default=None, min_length=2, max_length=100),
+    listing_type: str | None = Query(default=None, max_length=10),
+    bedrooms: int | None = Query(default=None, ge=1, le=10),
+    min_price: float | None = Query(default=None, ge=0),
+    max_price: float | None = Query(default=None, ge=0),
+    amenities: list[str] | None = Query(default=None),
+    limit: int = Query(default=20, ge=1, le=100),
     db: Session = Depends(get_db)
 ):
     query = db.query(Property).filter(
@@ -145,7 +147,7 @@ def search_properties(
           Property.amenities.contains(amenities)
       )
 
-    properties = query.all()
+    properties = query.limit(limit).all()
 
     return [
         {
