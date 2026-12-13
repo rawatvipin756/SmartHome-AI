@@ -123,6 +123,7 @@ class Assistant(Agent):
             "min_price": min_price,
             "max_price": max_price,
             "amenities": amenities,
+            "limit": 20,
         }
 
         # Remove filters that the customer has not provided.
@@ -139,8 +140,12 @@ class Assistant(Agent):
                 properties = response.json()
 
         except httpx.HTTPError as e:
-            logger.error(f"Property search failed: {e}")
-            return "I couldn't connect to the property database right now. Please try again."
+          logger.error(f"Property search failed: {e}")
+          return "I couldn't connect to the property database right now. Please try again."
+
+        except ValueError as e:
+          logger.error(f"Invalid JSON response from backend: {e}")
+          return "I received an invalid response from the property database. Please try again."
 
         if not properties:
             return "No available properties matched those preferences. Ask the customer whether they would like to change their location, budget, or BHK requirement."
@@ -150,15 +155,15 @@ class Assistant(Agent):
         for p in properties:
             results.append(
                 f"""
-                Property: {p['title']}
-                Type: {p['property_type']}
-                Listing: {p['listing_type']}
-                Price: ₹{p['price']:,.0f}
-                Location: {p['location']}
-                Bedrooms: {p['bedrooms']} BHK
-                Bathrooms: {p['bathrooms']}
-                Area: {p['area_sqft']} sq.ft.
-                Amenities: {', '.join(p['amenities'] or [])}
+                Property: {p.get('title', 'Property')}
+                Type: {p.get('property_type', 'Not specified')}
+                Listing: {p.get('listing_type', 'Not specified')}
+                Price: ₹{float(p.get('price') or 0):,.0f}
+                Location: {p.get('location', 'Not specified')}
+                Bedrooms: {p.get('bedrooms', 'Not specified')} BHK
+                Bathrooms: {p.get('bathrooms', 'Not specified')}
+                Area: {p.get('area_sqft', 'Not specified')} sq.ft.
+                Amenities: {', '.join(p.get('amenities') or [])}
                 """
             )
 

@@ -47,6 +47,9 @@ def get_db():
     db = SessionLocal()
     try:
         yield db
+    except Exception:
+        db.rollback()
+        raise
     finally:
         db.close()
 
@@ -101,7 +104,6 @@ def get_properties(db: Session = Depends(get_db)):
         for p in properties
     ]
 
-@app.get("/properties/search")
 @app.get("/properties/search")
 def search_properties(
     location: str | None = Query(default=None, min_length=2, max_length=100),
