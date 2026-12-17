@@ -3,6 +3,7 @@ from sqlalchemy import (
     Text, ARRAY, DateTime, ForeignKey
 )
 from sqlalchemy.sql import func
+from sqlalchemy.dialects.postgresql import ARRAY
 
 from database import Base
 
