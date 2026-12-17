@@ -107,7 +107,7 @@ def get_properties(db: Session = Depends(get_db)):
 @app.get("/properties/search")
 def search_properties(
     location: str | None = Query(default=None, min_length=2, max_length=100),
-    listing_type: str | None = Query(default=None, max_length=10),
+    listing_type: str | None = Query(default=None,pattern="^(buy|rent)$"),
     bedrooms: int | None = Query(default=None, ge=1, le=10),
     min_price: float | None = Query(default=None, ge=0),
     max_price: float | None = Query(default=None, ge=0),
@@ -115,6 +115,14 @@ def search_properties(
     limit: int = Query(default=20, ge=1, le=100),
     db: Session = Depends(get_db)
 ):
+
+    if min_price is not None and max_price is not None:
+      if min_price > max_price:
+        raise HTTPException(
+          status_code=422,
+          detail="Minimum price cannot be greater than maximum price"
+        )
+    
     query = db.query(Property).filter(
         Property.available.is_(True)
     )
