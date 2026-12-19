@@ -1,3 +1,8 @@
+import os
+import uuid
+
+from dotenv import load_dotenv
+from livekit import api
 from fastapi import FastAPI, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import text
@@ -5,6 +10,8 @@ from pydantic import BaseModel
 from models import Property, Customer, Lead, Conversation
 from database import SessionLocal
 from fastapi.middleware.cors import CORSMiddleware
+
+load_dotenv()
 
 app = FastAPI(title="SmartHome AI API")
 
@@ -375,4 +382,46 @@ def update_lead(
         "message": "Lead status updated successfully",
         "lead_id": lead.id,
         "status": lead.status
+    }
+
+@app.post("/livekit/token")
+def create_livekit_token():
+    api_key = os.getenv("LIVEKIT_API_KEY")
+    api_secret = os.getenv("LIVEKIT_API_SECRET")
+    livekit_url = os.getenv("LIVEKIT_URL")
+
+    if not api_key or not api_secret or not livekit_url:
+        raise HTTPException(
+            status_code=500,
+            detail="LiveKit credentials are not configured"
+        )
+
+    room_name = f"smarthome-{uuid.uuid4().hex[:12]}"
+    identity = f"user-{uuid.uuid4().hex[:8]}"
+
+    token = (
+        api.AccessToken(api_key, api_secret)
+        .with_identity(identity)
+        .with_name("Guest")
+        .with_grants(
+            api.VideoGrants(
+                room_join=True,
+                room=room_name,
+                can_publish=True,
+                can_subscribe=True,
+            )
+        )
+        .with_room_config(
+            api.RoomConfiguration(
+                agents=[
+                    api.RoomAgentDispatch(agent_name="my-agent")
+                ]
+            )
+        )
+    )
+
+    return {
+        "server_url": livekit_url,
+        "participant_token": token.to_jwt(),
+        "room_name": room_name,
     }
