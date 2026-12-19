@@ -2,20 +2,18 @@ import logging
 import textwrap
 import httpx
 import os
+import json
 
 from dotenv import load_dotenv
 from livekit.agents import (
     Agent,
-    AgentServer,
     AgentSession,
+    AgentServer,
     JobContext,
     RunContext,
-    STTContextOptions,
-    TurnHandlingOptions,
     cli,
     function_tool,
-    inference,
-    room_io,
+    get_job_context,
 )
 
 from livekit.plugins import ai_coustics
@@ -23,7 +21,6 @@ from livekit.plugins import ai_coustics
 logger = logging.getLogger("agent")
 
 load_dotenv(".env.local")
-
 
 class Assistant(Agent):
     def __init__(self) -> None:
@@ -169,6 +166,17 @@ class Assistant(Agent):
 
         logger.info(f"Found {len(properties)} matching properties")
 
+                # Send property results to the React frontend
+        room = get_job_context().room
+
+        await room.local_participant.publish_data(
+            json.dumps({
+                "type": "property_search_results",
+                "properties": properties
+            }).encode("utf-8"),
+            topic="property-search",
+        )
+
         return (
             f"Found {len(properties)} available properties. "
             "Only recommend properties from these results:\n"
@@ -264,4 +272,4 @@ async def my_agent(ctx: JobContext):
 
 
 if __name__ == "__main__":
-    cli.run_app(server)
+  cli.run_app(server)

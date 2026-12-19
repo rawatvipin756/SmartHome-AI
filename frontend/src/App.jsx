@@ -1,4 +1,44 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { RoomEvent } from 'livekit-client';
+import {
+  LiveKitRoom,
+  RoomAudioRenderer,
+  useRoomContext
+} from '@livekit/components-react';
+
+function PropertyResultsListener({ onPropertiesReceived }) {
+  const room = useRoomContext();
+
+  useEffect(() => {
+    const handleData = (payload, participant, kind, topic) => {
+      if (topic !== 'property-search') return;
+
+      try {
+        const message = JSON.parse(
+          new TextDecoder().decode(payload)
+        );
+
+        if (
+          message.type === 'property_search_results' &&
+          Array.isArray(message.properties)
+        ) {
+          onPropertiesReceived(message.properties);
+          console.log('Voice search results:', message.properties);
+        }
+      } catch (error) {
+        console.error('Failed to read property results:', error);
+      }
+    };
+
+    room.on(RoomEvent.DataReceived, handleData);
+
+    return () => {
+      room.off(RoomEvent.DataReceived, handleData);
+    };
+  }, [room, onPropertiesReceived]);
+
+  return null;
+}
 
 function App() {
   const [filters, setFilters] = useState({
@@ -12,6 +52,11 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [hasSearched, setHasSearched] = useState(false);
+  const [token, setToken] = useState('');
+  const [serverUrl, setServerUrl] = useState('');
+  const [voiceError, setVoiceError] = useState('');
+  const [voiceStatus, setVoiceStatus] = useState('Ready to assist you');
+  const [connecting, setConnecting] = useState(false);
 
   const searchProperties = async () => {
     try {
@@ -44,6 +89,34 @@ function App() {
       setLoading(false)
     }
   }
+
+  const connectVoiceAssistant = async () => {
+    try {
+      setConnecting(true);
+      setVoiceError('');
+      setVoiceStatus('Connecting...');
+
+      const response = await fetch(
+        'http://127.0.0.1:8000/livekit/token',
+        { method: 'POST' }
+      );
+
+      if (!response.ok) {
+        throw new Error('Could not generate LiveKit token');
+      }
+
+      const data = await response.json();
+
+      setServerUrl(data.server_url);
+      setToken(data.participant_token);
+      setVoiceStatus('Joining voice conversation...');
+    } catch (err) {
+      setVoiceError(err.message);
+      setVoiceStatus('Connection failed');
+    } finally {
+      setConnecting(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-slate-950 text-white">
@@ -235,30 +308,67 @@ function App() {
 
             <div className="flex justify-center py-8">
               <button
-                className="flex h-24 w-24 items-center justify-center rounded-full bg-blue-600 text-4xl shadow-lg shadow-blue-900/40 transition hover:scale-105 hover:bg-blue-700"
+                onClick={connectVoiceAssistant}
+                disabled={connecting || !!token}
+                className="flex h-24 w-24 items-center justify-center rounded-full bg-blue-600 text-4xl shadow-lg shadow-blue-900/40 transition hover:scale-105 hover:bg-blue-700 disabled:opacity-50"
                 title="Start voice conversation"
               >
                 🎙️
               </button>
             </div>
+
             <div className="mt-4 text-center">
-                <p className="font-medium text-white">
-                  Ready to assist you
+              <p className="font-medium text-white">
+                {voiceStatus}
+              </p>
+
+              <p className="mt-2 text-xs text-slate-500">
+                English · हिंदी · Hinglish
+              </p>
+
+              {voiceError && (
+                <p className="mt-3 text-sm text-red-400">
+                  {voiceError}
                 </p>
+              )}
 
-                <p className="mt-2 text-xs text-slate-500">
-                  English · हिंदी · Hinglish
-                </p>
+              {token && (
+                <button
+                  onClick={() => {
+                    setToken('');
+                    setServerUrl('');
+                    setVoiceStatus('Ready to assist you');
+                  }}
+                  className="mt-5 rounded-xl border border-red-500/40 px-5 py-2 text-sm text-red-400 hover:bg-red-500/10"
+                >
+                  Disconnect
+                </button>
+              )}
+            </div>
 
-                <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-slate-800 px-3 py-2 text-xs text-slate-400">
-                  <span className="h-2 w-2 rounded-full bg-green-500"></span>
-                  Voice assistant available
-                </span>
-              </div>
-
-            <p className="text-center text-sm text-slate-400">
-              Start a conversation
+            <p className="mt-6 text-center text-sm text-slate-400">
+              {token ? 'Voice session connected' : 'Start a conversation'}
             </p>
+
+            {token && (
+              <LiveKitRoom
+                serverUrl={serverUrl}
+                token={token}
+                connect={true}
+                audio={true}
+                video={false}
+                onConnected={() => setVoiceStatus('Connected — speak now!')}
+                onDisconnected={() => {
+                  setToken('');
+                  setServerUrl('');
+                  setVoiceStatus('Disconnected');
+                }}
+                onError={(error) => setVoiceError(error.message)}
+              >
+                <RoomAudioRenderer />
+                <PropertyResultsListener onPropertiesReceived={setProperties} />
+              </LiveKitRoom>
+            )}
           </section>
 
         </div>
