@@ -14,6 +14,7 @@ from livekit.agents import (
     cli,
     function_tool,
     get_job_context,
+    inference,
 )
 
 from livekit.plugins import ai_coustics
