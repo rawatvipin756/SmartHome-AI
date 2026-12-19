@@ -168,6 +168,11 @@ function App() {
               )}
 
               <div className="mt-6 space-y-4">
+                {hasSearched && properties.length > 0 && (
+                  <p className="text-sm font-medium text-slate-400">
+                    {properties.length} properties found
+                  </p>
+                )}
                 {properties.map((property) => (
                   <div
                       key={property.id}
