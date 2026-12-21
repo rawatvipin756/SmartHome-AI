@@ -58,6 +58,22 @@ function App() {
   const [voiceError, setVoiceError] = useState('');
   const [voiceStatus, setVoiceStatus] = useState('Ready to assist you');
   const [connecting, setConnecting] = useState(false);
+  const [leadForm, setLeadForm] = useState({
+    full_name: '',
+    phone: '',
+    email: '',
+    preferred_language: 'hindi',
+    listing_type: 'rent',
+    preferred_location: '',
+    min_budget: '',
+    max_budget: '',
+    preferred_bedrooms: '',
+    purchase_timeline: ''
+  });
+
+  const [leadLoading, setLeadLoading] = useState(false);
+  const [leadMessage, setLeadMessage] = useState('');
+  const [leadError, setLeadError] = useState('');
 
   const searchProperties = async () => {
     try {
