@@ -184,7 +184,7 @@ def search_properties(
         for p in properties
     ]
 
-#@app.post("/leads")
+@app.post("/leads")
 def create_lead(data: LeadCreate, db: Session = Depends(get_db)):
 
     # Check whether customer already exists
@@ -231,7 +231,7 @@ def create_lead(data: LeadCreate, db: Session = Depends(get_db)):
         "status": lead.status
     }
 
-#@app.get("/leads")
+@app.get("/leads")
 def get_leads(db: Session = Depends(get_db)):
 
     leads = db.query(Lead).order_by(

@@ -49,6 +49,7 @@ function App() {
   });
 
   const [properties, setProperties] = useState([]);
+  const [selectedProperty, setSelectedProperty] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [hasSearched, setHasSearched] = useState(false);
@@ -246,55 +247,223 @@ function App() {
                     {properties.length} properties found
                   </p>
                 )}
+                
                 {properties.map((property) => (
                   <div
-                      key={property.id}
-                      className="overflow-hidden rounded-xl border border-slate-700 bg-slate-800"
-                    >
-                      <div className="flex h-36 items-center justify-center bg-slate-700">
-                        {property.image_url ? (
-                          <img
-                            src={property.image_url}
-                            alt={property.title}
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <div className="text-center text-slate-400">
-                            <div className="text-4xl">🏠</div>
-                            <p className="mt-2 text-sm">Property image unavailable</p>
-                          </div>
-                        )}
-                      </div>
+                    key={property.id}
+                    className="group overflow-hidden rounded-2xl border border-slate-700 bg-slate-800 shadow-lg transition duration-300 hover:-translate-y-1 hover:border-blue-500/60 hover:shadow-blue-500/10"
+                  >
+                    {/* Property Image */}
+                    <div className="relative h-52 overflow-hidden bg-slate-700">
+                      <img
+                        src={property.image_url || ""}
+                        alt={property.title}
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      />
 
-                      <div className="p-5">
-                        <div className="flex items-start justify-between gap-3">
-                          <h3 className="text-lg font-semibold">
+                      <span className="absolute left-3 top-3 rounded-full bg-blue-600 px-3 py-1 text-xs font-semibold uppercase text-white shadow">
+                        {property.listing_type}
+                      </span>
+
+                      <span className="absolute bottom-3 right-3 rounded-lg bg-slate-950/80 px-3 py-1 text-xs text-white">
+                        {property.property_type}
+                      </span>
+                    </div>
+
+                    {/* Property Information */}
+                    <div className="p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h3 className="text-lg font-bold text-white">
                             {property.title}
                           </h3>
 
-                          <span className="rounded-full bg-blue-500/20 px-3 py-1 text-xs text-blue-400">
-                            {property.listing_type}
-                          </span>
-                        </div>
-
-                        <p className="mt-2 text-xl font-bold text-blue-400">
-                          ₹{Number(property.price).toLocaleString('en-IN')}
-                        </p>
-
-                        <p className="mt-2 text-sm text-slate-400">
-                          <span>📍 {property.location}</span>
-                        </p>
-
-                        <div className="mt-4 flex flex-wrap gap-4 border-t border-slate-700 pt-4 text-sm text-slate-300">
-                          <span>🛏️ {property.bedrooms} BHK</span>
-                          <span>🚿 {property.bathrooms} Bathrooms</span>
-                          <span>📐 {property.area_sqft} sq.ft.</span>
+                          <p className="mt-2 text-sm text-slate-400">
+                            📍 {property.location}
+                          </p>
                         </div>
                       </div>
+
+                      {/* Price */}
+                      <div className="mt-4">
+                        <p className="text-2xl font-bold text-blue-400">
+                          ₹{Number(property.price).toLocaleString("en-IN")}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          {property.listing_type === "rent"
+                            ? "Monthly rent"
+                            : "Property price"}
+                        </p>
+                      </div>
+
+                      {/* Property Features */}
+                      <div className="mt-5 grid grid-cols-3 gap-2 border-y border-slate-700 py-4">
+                        <div className="text-center">
+                          <p className="text-lg">🛏️</p>
+                          <p className="mt-1 text-sm font-semibold text-white">
+                            {property.bedrooms} BHK
+                          </p>
+                        </div>
+
+                        <div className="text-center">
+                          <p className="text-lg">🚿</p>
+                          <p className="mt-1 text-sm font-semibold text-white">
+                            {property.bathrooms}
+                          </p>
+                          <p className="text-xs text-slate-500">Bathrooms</p>
+                        </div>
+
+                        <div className="text-center">
+                          <p className="text-lg">📐</p>
+                          <p className="mt-1 text-sm font-semibold text-white">
+                            {property.area_sqft}
+                          </p>
+                          <p className="text-xs text-slate-500">Sq.ft.</p>
+                        </div>
+                      </div>
+
+                      {/* Amenities */}
+                      <div className="mt-4">
+                        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                          Amenities
+                        </p>
+
+                        <div className="flex flex-wrap gap-2">
+                          {(property.amenities || []).slice(0, 3).map((amenity, index) => (
+                            <span
+                              key={index}
+                              className="rounded-full bg-slate-700 px-3 py-1 text-xs text-slate-300"
+                            >
+                              {amenity}
+                            </span>
+                          ))}
+
+                          {(property.amenities || []).length === 0 && (
+                            <span className="text-xs text-slate-500">
+                              No amenities listed
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* View Details */}
+                      <button
+                        onClick={() => setSelectedProperty(property)}
+                        className="mt-5 w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white transition hover:bg-blue-500"
+                      >
+                        View Details →
+                      </button>
                     </div>
+                  </div>
                 ))}
+                </div>
+                </section>
+                
+          {selectedProperty && (
+            <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/95 p-4 sm:p-8">
+              <div className="mx-auto max-w-5xl rounded-2xl border border-slate-700 bg-slate-900 p-5 sm:p-8">
+
+                {/* Header */}
+                <div className="mb-6 flex items-center justify-between">
+                  <h2 className="text-2xl font-bold text-white">
+                    Property Details
+                  </h2>
+
+                  <button
+                    onClick={() => setSelectedProperty(null)}
+                    className="rounded-lg bg-slate-700 px-4 py-2 text-white hover:bg-slate-600"
+                  >
+                    ✕ Close
+                  </button>
+                </div>
+
+                {/* Image */}
+                <div className="h-64 overflow-hidden rounded-xl bg-slate-800 sm:h-96">
+                  <img
+                    src={selectedProperty.image_url}
+                    alt={selectedProperty.title}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+
+                {/* Property Information */}
+                <div className="mt-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h3 className="text-2xl font-bold text-white">
+                      {selectedProperty.title}
+                    </h3>
+
+                    <span className="rounded-full bg-blue-500/20 px-4 py-2 text-sm font-semibold uppercase text-blue-400">
+                      {selectedProperty.listing_type}
+                    </span>
+                  </div>
+
+                  <p className="mt-3 text-slate-400">
+                    📍 {selectedProperty.location}
+                  </p>
+
+                  <p className="mt-5 text-3xl font-bold text-blue-400">
+                    ₹{Number(selectedProperty.price).toLocaleString("en-IN")}
+                  </p>
+
+                  {/* Features */}
+                  <div className="mt-6 grid grid-cols-2 gap-4 border-y border-slate-700 py-6 sm:grid-cols-3">
+                    <div>
+                      <p className="text-sm text-slate-400">Bedrooms</p>
+                      <p className="mt-1 font-semibold text-white">
+                        {selectedProperty.bedrooms} BHK
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-sm text-slate-400">Bathrooms</p>
+                      <p className="mt-1 font-semibold text-white">
+                        {selectedProperty.bathrooms}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-sm text-slate-400">Area</p>
+                      <p className="mt-1 font-semibold text-white">
+                        {selectedProperty.area_sqft} sq.ft.
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-sm text-slate-400">Property Type</p>
+                      <p className="mt-1 font-semibold text-white">
+                        {selectedProperty.property_type}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Amenities */}
+                  <div className="mt-6">
+                    <h4 className="text-lg font-semibold text-white">
+                      Amenities
+                    </h4>
+
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {(selectedProperty.amenities || []).map((amenity, index) => (
+                        <span
+                          key={index}
+                          className="rounded-full bg-slate-800 px-4 py-2 text-sm text-slate-300"
+                        >
+                          {amenity}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                </div>
               </div>
-          </section>
+            </div>
+          )}
+
+
 
           {/* Voice Assistant */}
           <section className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
