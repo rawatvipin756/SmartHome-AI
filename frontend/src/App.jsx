@@ -214,7 +214,7 @@ function App() {
             Search manually or talk to our AI real estate assistant.
           </p>
         </div>
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
 
           {/* Property Search */}
           <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
@@ -534,145 +534,7 @@ function App() {
 
 
           {/* Lead Capture Form */}
-          <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-            <h2 className="mb-2 text-xl font-semibold">
-              Get Your Dream Property
-            </h2>
-
-            <p className="mb-5 text-sm text-slate-400">
-              Share your preferences and our team will contact you.
-            </p>
-
-            <form onSubmit={submitLead} className="space-y-4">
-
-              <input
-                type="text"
-                placeholder="Full Name"
-                required
-                value={leadForm.full_name}
-                onChange={(e) =>
-                  setLeadForm({ ...leadForm, full_name: e.target.value })
-                }
-                className="w-full rounded-xl border border-slate-700 bg-slate-800 p-3"
-              />
-
-              <input
-                type="tel"
-                placeholder="Phone Number"
-                required
-                value={leadForm.phone}
-                onChange={(e) =>
-                  setLeadForm({ ...leadForm, phone: e.target.value })
-                }
-                className="w-full rounded-xl border border-slate-700 bg-slate-800 p-3"
-              />
-
-              <input
-                type="email"
-                placeholder="Email Address"
-                value={leadForm.email}
-                onChange={(e) =>
-                  setLeadForm({ ...leadForm, email: e.target.value })
-                }
-                className="w-full rounded-xl border border-slate-700 bg-slate-800 p-3"
-              />
-
-              <select
-                value={leadForm.preferred_language}
-                onChange={(e) =>
-                  setLeadForm({ ...leadForm, preferred_language: e.target.value })
-                }
-                className="w-full rounded-xl border border-slate-700 bg-slate-800 p-3"
-              >
-                <option value="hindi">Hindi</option>
-                <option value="english">English</option>
-                <option value="hinglish">Hinglish</option>
-              </select>
-
-              <select
-                value={leadForm.listing_type}
-                onChange={(e) =>
-                  setLeadForm({ ...leadForm, listing_type: e.target.value })
-                }
-                className="w-full rounded-xl border border-slate-700 bg-slate-800 p-3"
-              >
-                <option value="rent">Looking to Rent</option>
-                <option value="buy">Looking to Buy</option>
-              </select>
-
-              <input
-                type="text"
-                placeholder="Preferred Location"
-                required
-                value={leadForm.preferred_location}
-                onChange={(e) =>
-                  setLeadForm({ ...leadForm, preferred_location: e.target.value })
-                }
-                className="w-full rounded-xl border border-slate-700 bg-slate-800 p-3"
-              />
-
-              <div className="grid grid-cols-2 gap-3">
-                <input
-                  type="number"
-                  placeholder="Min Budget ₹"
-                  value={leadForm.min_budget}
-                  onChange={(e) =>
-                    setLeadForm({ ...leadForm, min_budget: e.target.value })
-                  }
-                  className="w-full rounded-xl border border-slate-700 bg-slate-800 p-3"
-                />
-
-                <input
-                  type="number"
-                  placeholder="Max Budget ₹"
-                  value={leadForm.max_budget}
-                  onChange={(e) =>
-                    setLeadForm({ ...leadForm, max_budget: e.target.value })
-                  }
-                  className="w-full rounded-xl border border-slate-700 bg-slate-800 p-3"
-                />
-              </div>
-
-              <input
-                type="number"
-                placeholder="Preferred Bedrooms (BHK)"
-                value={leadForm.preferred_bedrooms}
-                onChange={(e) =>
-                  setLeadForm({ ...leadForm, preferred_bedrooms: e.target.value })
-                }
-                className="w-full rounded-xl border border-slate-700 bg-slate-800 p-3"
-              />
-
-              <input
-                type="text"
-                placeholder="Purchase Timeline (e.g. Within 1 month)"
-                value={leadForm.purchase_timeline}
-                onChange={(e) =>
-                  setLeadForm({ ...leadForm, purchase_timeline: e.target.value })
-                }
-                className="w-full rounded-xl border border-slate-700 bg-slate-800 p-3"
-              />
-
-              <button
-                type="submit"
-                disabled={leadLoading}
-                className="w-full rounded-xl bg-blue-600 px-5 py-3 font-semibold hover:bg-blue-700 disabled:opacity-50"
-              >
-                {leadLoading ? 'Submitting...' : 'Submit Your Details'}
-              </button>
-
-              {leadMessage && (
-                <p className="text-sm text-green-400">{leadMessage}</p>
-              )}
-
-              {leadError && (
-                <p className="text-sm text-red-400">{leadError}</p>
-              )}
-
-            </form>
-          </section>
-
-
+         
 
 
           {/* Voice Assistant */}
